@@ -196,13 +196,20 @@ If you want to explore the application without creating a new account, you can u
 
 ## 👤 Author
 
-Nishka Shah
+Heer Shah (202512024)
+Nishka Shah (202512035)
 
 ---
 
 ## 📄 License
 
 This project is for educational purposes.
+
+---
+
+## 📄 Deployment Link
+
+https://ledgex-eight.vercel.app/
 
 ---
 *Built with ❤️ for better financial wellness.*

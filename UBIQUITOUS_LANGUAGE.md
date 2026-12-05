@@ -1,7 +1,7 @@
 # LedgeX — Domain-Driven Design (DDD) & Ubiquitous Language Specification
 ## Including Comprehensive Technical Stack Architecture & Deep Dive
 
----
+## Domain Glossary
 
 ## 1. Executive Summary & Vision
 
@@ -99,7 +99,7 @@ graph TB
 
 ---
 
-### 2.2 Frontend Technology Stack
+## Flagged Ambiguities
 
 | Layer / Component | Technology | Version | Architectural Role & Purpose |
 | :--- | :--- | :--- | :--- |
@@ -123,9 +123,13 @@ graph TB
 2. **Optimistic Updates & Server Cache Synchronization**:
    - TanStack React Query invalidates cached query keys (e.g., `['transactions']`, `['budgets']`, `['analytics']`) upon mutations, ensuring instant UI synchronization across views without page reloads.
 
----
+3. **`Subscription` vs. `EXPENSE` Transaction (One domain area, two distinct concepts)**
+   - **Where:** A service like "Netflix" can appear both as a `Subscription` (`Subscription.java:30`) and as a monthly `Transaction` of type `EXPENSE` (`Transaction.java:30`). They are independent aggregates and do not auto-create each other.
+   - **Which one wins:** **`Subscription`** represents the ongoing recurring contract and future renewal schedule; **`Transaction` (`EXPENSE`)** represents an actual historical cash outflow on a specific date.
 
-### 2.3 Database & Storage Layer
+4. **`AI Insights` vs. `Gemini Insights` / `AI Financial Coach` (One word "Insights" meaning two things)**
+   - **Where:** `AIInsightsService.java:41` (`GET /api/v1/ai/financial-insights`) runs deterministic Java threshold rules, while `GeminiService.java:91` (`GET /api/v1/ai/gemini-insights`) calls Google Gemini for generative advice.
+   - **Which one wins:** **`Financial Insights`** refers to the deterministic rule engine (`AIInsightsService`); **`AI Financial Coach`** (or **`Gemini Insights`**) refers to the LLM-backed service (`GeminiService`).
 
 | Component | Specification | Technical Details |
 | :--- | :--- | :--- |
