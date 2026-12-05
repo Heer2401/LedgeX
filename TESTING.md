@@ -6,17 +6,17 @@ Verification status of the five core domain rules defined in [`DESIGN.md`](./DES
 
 | Rule | Test file:line | If untested — what stops you |
 | :--- | :--- | :--- |
-| 1. Unique Email per User | [`DomainRulesTest.java:65-77`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L65-L77) | *(Tested via Mockito unit test; full H2 DB unique-constraint integration test still pending.)* |
-| 2. One Budget per Category per Month | [`DomainRulesTest.java:79-93`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L79-L93) | *(Tested via Mockito unit test on `BudgetService.create()`; DB compound constraint test pending.)* |
-| 3. Positive Monetary Amounts | [`DomainRulesTest.java:95-128`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L95-L128) | *(Tested via Jakarta Bean Validation `Validator` on all 4 request DTOs; `MockMvc` HTTP 400 test pending.)* |
-| 4. Blocked Contributions on Cancelled Goals & Auto-Completion | [`DomainRulesTest.java:130-163`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L130-L163) | *(Tested via Mockito unit test on `SavingsGoalService.contribute()`.)* |
-| 5. Strict User Data Isolation | [`DomainRulesTest.java:165-173`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L165-L173) | *(Tested via Mockito unit test on `TransactionService.getById()`; two-JWT `MockMvc` test pending.)* |
+| 1. Unique Email per User | [`DomainRulesTest.java:63-75`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L63-L75) | — |
+| 2. One Budget per Category per Month | [`DomainRulesTest.java:77-91`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L77-L91) | — |
+| 3. Positive Monetary Amounts | Untested | Needs `@WebMvcTest` / `MockMvc` controller tests to trigger Jakarta Bean Validation (`@DecimalMin("0.01")`) through Spring HTTP request binding. |
+| 4. Blocked Contributions on Cancelled Goals & Auto-Completion | [`DomainRulesTest.java:93-126`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java#L93-L126) | — |
+| 5. Strict User Data Isolation | Untested | Needs a `@SpringBootTest` + `MockMvc` security integration test with two separate JWT-authenticated Users to verify cross-user isolation end-to-end. |
 
 ---
 
 ## Summary
 
-- **Rules Tested:** **5 of 5** domain rules are verified by passing JUnit 5 tests in [`DomainRulesTest.java`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java) (`./mvnw.cmd test -Dtest=DomainRulesTest` → `Tests run: 5, Failures: 0, Errors: 0, Skipped: 0`).
+- **Rules Tested:** **3 of 5** domain rules are verified by passing JUnit 5 unit tests in [`DomainRulesTest.java`](ledgex_backend/src/test/java/com/ledgex/DomainRulesTest.java) (`./mvnw.cmd test -Dtest=DomainRulesTest` → `Tests run: 3, Failures: 0, Errors: 0, Skipped: 0`).
 - **One Weak Test & Why:** [`UserServiceTest.testRegister()`](ledgex_backend/src/test/java/com/ledgex/auth/service/UserServiceTest.java#L14-L28) is weak because it contains zero assertions (`assertNotNull` / `assertEquals`), lacks `@Transactional` rollback, and only verifies that happy-path registration does not throw an exception.
 
 ---

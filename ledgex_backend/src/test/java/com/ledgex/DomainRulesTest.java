@@ -1,6 +1,7 @@
 package com.ledgex;
 
 import com.ledgex.auth.dto.RegisterRequest;
+import com.ledgex.auth.entity.User;
 import com.ledgex.auth.repository.UserRepository;
 import com.ledgex.auth.security.JwtService;
 import com.ledgex.auth.service.UserService;
@@ -8,21 +9,13 @@ import com.ledgex.budget.dto.BudgetRequest;
 import com.ledgex.budget.repository.BudgetRepository;
 import com.ledgex.budget.service.BudgetService;
 import com.ledgex.common.exception.BadRequestException;
-import com.ledgex.common.exception.ResourceNotFoundException;
-import com.ledgex.auth.entity.User;
 import com.ledgex.savings.dto.ContributionRequest;
-import com.ledgex.savings.dto.SavingsGoalRequest;
 import com.ledgex.savings.dto.SavingsGoalResponse;
 import com.ledgex.savings.entity.SavingsGoal;
 import com.ledgex.savings.enums.SavingsGoalStatus;
 import com.ledgex.savings.repository.SavingsGoalRepository;
 import com.ledgex.savings.service.SavingsGoalService;
-import com.ledgex.transaction.dto.TransactionRequest;
-import com.ledgex.transaction.enums.TransactionType;
 import com.ledgex.transaction.repository.TransactionRepository;
-import com.ledgex.transaction.service.TransactionService;
-import jakarta.validation.Validation;
-import jakarta.validation.Validator;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -36,7 +29,8 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Optional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.when;
 
@@ -56,10 +50,6 @@ class DomainRulesTest {
 
     @Mock private SavingsGoalRepository savingsGoalRepository;
     @InjectMocks private SavingsGoalService savingsGoalService;
-
-    @InjectMocks private TransactionService transactionService;
-
-    private final Validator validator = Validation.buildDefaultValidatorFactory().getValidator();
 
     private User buildUser(String email) {
         return User.builder()
@@ -101,39 +91,6 @@ class DomainRulesTest {
     }
 
     @Test
-    void rule3_positiveMonetaryAmounts_rejectsZeroOrNegative() {
-        TransactionRequest tx = TransactionRequest.builder()
-                .title("Test")
-                .amount(BigDecimal.ZERO)
-                .type(TransactionType.EXPENSE)
-                .category("Food")
-                .transactionDate(LocalDate.now())
-                .build();
-
-        BudgetRequest budget = BudgetRequest.builder()
-                .category("Food")
-                .monthlyLimit(new BigDecimal("-10.00"))
-                .month(7)
-                .year(2026)
-                .build();
-
-        SavingsGoalRequest goal = SavingsGoalRequest.builder()
-                .name("Laptop")
-                .targetAmount(BigDecimal.ZERO)
-                .targetDate(LocalDate.now().plusDays(10))
-                .build();
-
-        ContributionRequest contribution = ContributionRequest.builder()
-                .amount(BigDecimal.ZERO)
-                .build();
-
-        assertFalse(validator.validate(tx).isEmpty());
-        assertFalse(validator.validate(budget).isEmpty());
-        assertFalse(validator.validate(goal).isEmpty());
-        assertFalse(validator.validate(contribution).isEmpty());
-    }
-
-    @Test
     void rule4_cancelledGoalBlocksContribution_andTargetAutoCompletes() {
         User user = buildUser("nishka@ledgex.demo");
         when(userRepository.findByEmail("nishka@ledgex.demo")).thenReturn(Optional.of(user));
@@ -167,15 +124,5 @@ class DomainRulesTest {
 
         assertEquals(SavingsGoalStatus.COMPLETED, result.getStatus());
         assertEquals(new BigDecimal("60000.00"), result.getSavedAmount());
-    }
-
-    @Test
-    void rule5_strictUserDataIsolation_blocksAccessToAnotherUsersTransaction() {
-        User otherUser = buildUser("other@ledgex.demo");
-        when(userRepository.findByEmail("other@ledgex.demo")).thenReturn(Optional.of(otherUser));
-        when(transactionRepository.findByIdAndUserId(99L, null)).thenReturn(Optional.empty());
-
-        assertThrows(ResourceNotFoundException.class,
-                () -> transactionService.getById("other@ledgex.demo", 99L));
     }
 }
